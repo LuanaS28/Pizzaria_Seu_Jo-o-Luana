@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Administração · Pizzaria Seu João</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.ad .precos,#nPrecos{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.ad input[type=checkbox]{width:auto;accent-color:var(--green)}
+.ad .disp{display:flex;gap:6px;align-items:center;font-weight:700}
+.grupo{font:800 1.4rem var(--serif);margin:28px 0 4px}
+.novo{max-width:520px;margin:0 auto 8px}
+.novo .precos{margin-bottom:12px}
+.aviso{margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/" aria-label="Pizzaria Seu João, início"><img src="img/logo.png" alt="" width="60" height="60"><span><b>Seu João</b><small>Administração</small></span></a>
+    <nav><a class="l" href="/">Ver site</a><button class="btn o" id="sair" hidden>Sair</button></nav>
+  </div>
+  <div class="check"></div>
+</header>
+<main>
+  <section class="panel" id="login" style="max-width:420px;margin:40px auto">
+    <h3>Área do gerente</h3>
+    <div class="f"><label class="lbl" for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"></div>
+    <div id="msgLogin" role="status"></div>
+    <button class="btn g" id="entrar" style="width:100%;margin-top:10px">Entrar</button>
+  </section>
+
+  <div id="painel" hidden>
+    <h2 class="ttl s">Cardápio</h2>
+    <div class="panel novo">
+      <h3>Novo sabor</h3>
+      <div class="f"><label class="lbl" for="nTipo">Tipo</label><select id="nTipo"><option value="pizza">Pizza</option><option value="bebida">Bebida</option><option value="combo">Combo</option></select></div>
+      <div class="f"><label class="lbl" for="nNome">Nome</label><input id="nNome" maxlength="60" placeholder="Ex.: Pepperoni"></div>
+      <div class="f"><label class="lbl" for="nDesc">Descrição</label><input id="nDesc" maxlength="200" placeholder="Ingredientes do sabor"></div>
+      <div id="nPrecos"></div>
+      <div id="msgNovo" role="status"></div>
+      <button class="btn g" id="adicionar" style="width:100%;margin-top:10px">Adicionar sabor</button>
+    </div>
+    <div id="listas"></div>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
