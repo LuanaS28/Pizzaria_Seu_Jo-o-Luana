@@ -7,7 +7,8 @@ function rotuloPagamento(pedido) {
   return pedido.troco_para_centavos ? `Dinheiro (troco para ${reais(pedido.troco_para_centavos)})` : "Dinheiro (sem troco)";
 }
 
-function montarLink(pedido, itens, numeroLoja) {
+// Texto do pedido (usado no envio automático e no link do WhatsApp)
+function montarTexto(pedido, itens) {
   const linhas = [
     `*Pedido #${pedido.id} - Pizzaria Seu João*`,
     `Cliente: ${pedido.nome}`,
@@ -30,8 +31,12 @@ function montarLink(pedido, itens, numeroLoja) {
   if (pedido.tipo === "entrega") linhas.push(`Taxa de entrega: ${reais(pedido.taxa_entrega_centavos)}`);
   linhas.push(`*Total: ${reais(pedido.total_centavos)}*`);
 
-  // encodeURIComponent transforma espaços, acentos e quebras de linha em texto seguro para URL
-  return `https://wa.me/55${numeroLoja}?text=${encodeURIComponent(linhas.join("\n"))}`;
+  return linhas.join("\n");
 }
 
-module.exports = { montarLink };
+function montarLink(pedido, itens, numeroLoja) {
+  // encodeURIComponent transforma espaços, acentos e quebras de linha em texto seguro para URL
+  return `https://wa.me/55${numeroLoja}?text=${encodeURIComponent(montarTexto(pedido, itens))}`;
+}
+
+module.exports = { montarTexto, montarLink };

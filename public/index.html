@@ -127,7 +127,8 @@
           <label><input type="radio" name="pg" value="dinheiro"> Dinheiro</label>
           <label><input type="radio" name="pg" value="cartao"> Cartão</label>
         </div>
-        <p class="pgnota" id="pgPix" hidden>O Pix é combinado pelo WhatsApp. O entregador só verá “já pago” depois que a pizzaria confirmar o recebimento.</p>
+        <p class="pgnota" id="pgPix" hidden>O pedido será enviado após a confirmação do pix!</p>
+        <p class="pgnota" id="pgCartao" hidden>O entregador levará a maquininha</p>
         <div id="pgDin" hidden>
           <span class="lbl" style="margin-top:10px">Precisa de troco?</span>
           <div class="opts">
@@ -143,7 +144,7 @@
         <div class="tot"><span>Total</span><span id="tot">R$ 0,00</span></div>
       </div>
       <div id="msgPedido" role="status" style="margin-top:12px"></div>
-      <button class="btn g" id="enviar" style="width:100%;margin-top:14px">Enviar pedido</button>
+      <button class="btn" id="enviar" style="width:100%;margin-top:14px">Enviar pedido</button>
     </div>
   </div>
 </section>

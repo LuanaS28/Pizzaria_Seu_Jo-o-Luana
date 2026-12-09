@@ -15,6 +15,9 @@
 .novo{max-width:520px;margin:0 auto 8px}
 .novo .precos{margin-bottom:12px}
 .aviso{margin-top:4px}
+.grid.bal{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.bal .valor{font:800 1.9rem/1.1 var(--serif);color:var(--green)}
+.nota{text-align:center;color:var(--mut);font-size:.9rem;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -34,7 +37,13 @@
   </section>
 
   <div id="painel" hidden>
-    <h2 class="ttl s">Cardápio</h2>
+    <h2 class="ttl s">Balanço financeiro</h2>
+    <div class="grid bal" id="balanco"></div>
+    <div id="msgBal" role="status" style="max-width:520px;margin:12px auto 0"></div>
+    <p class="nota">Faturamento = soma dos pedidos registrados (itens + taxa de entrega). A semana começa na segunda-feira.</p>
+    <div style="text-align:center;margin-top:12px"><button class="btn o" id="atualizarBal">Atualizar balanço</button></div>
+
+    <h2 class="ttl s" style="margin-top:40px">Cardápio</h2>
     <div class="panel novo">
       <h3>Novo sabor</h3>
       <div class="f"><label class="lbl" for="nTipo">Tipo</label><select id="nTipo"><option value="pizza">Pizza</option><option value="bebida">Bebida</option><option value="combo">Combo</option></select></div>

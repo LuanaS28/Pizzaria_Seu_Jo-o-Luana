@@ -1,4 +1,4 @@
-// Rotas do admin (protegidas por senha): sabores, preços, disponibilidade e taxa de entrega.
+// Rotas do admin (protegidas por senha): balanço, sabores, preços, disponibilidade e taxa de entrega.
 const express = require("express");
 const pool = require("../db");
 const { exigirSenha } = require("../auth");
@@ -18,6 +18,9 @@ function responderErro(e, res, mensagem500) {
 
 // GET /api/admin/ping -> só serve para o login da tela conferir se a senha está certa
 router.get("/ping", (req, res) => res.json({ ok: true }));
+
+// GET /api/admin/balanco -> faturamento do dia, semana, mês e ano (a senha já foi conferida acima)
+router.use("/balanco", require("./balanco"));
 
 // POST /api/admin/sabores -> 201 criado | 400 dado inválido | 409 nome repetido
 router.post("/sabores", async (req, res) => {
