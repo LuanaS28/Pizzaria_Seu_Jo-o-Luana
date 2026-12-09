@@ -56,7 +56,8 @@ function adicionar(btn) {
   if (igual) igual.quantidade = Math.min(20, igual.quantidade + q);
   else carrinho.push({ preco_id: p.id, nome: s.nome, tamanho: p.tamanho, preco_centavos: p.preco_centavos, quantidade: q, observacao: obs, combo: s.tipo === "combo" });
   renderCarrinho();
-  btn.textContent = "Adicionado"; setTimeout(() => upd(c), 1400);
+  upd(c);                      // o botão do card volta ao normal (quando o cliente voltar ao cardápio)
+  location.hash = "#carrinho"; // vai direto para o carrinho (o go() troca a tela)
 }
 
 function renderCarrinho() {
@@ -70,6 +71,9 @@ function renderCarrinho() {
   const taxa = entrega && carrinho.length ? TAXA : 0;
   $("#sub").textContent = R(sub); $("#taxa").textContent = R(taxa); $("#tot").textContent = R(sub + taxa);
   $("#cnt").textContent = carrinho.reduce((t, i) => t + i.quantidade, 0);
+
+  // Novo pedido começando: o botão volta a ser vermelho "Enviar pedido"
+  if (carrinho.length && $("#enviar").classList.contains("g")) { botaoEnviado(false); $("#msgPedido").innerHTML = ""; }
 }
 
 function mudarQtd(i, d) {
@@ -103,6 +107,7 @@ function paraCentavos(texto) {
 function atualizarPagamento() {
   const pg = $("input[name=pg]:checked")?.value;
   $("#pgPix").hidden = pg !== "pix";
+  $("#pgCartao").hidden = pg !== "cartao";
   $("#pgDin").hidden = pg !== "dinheiro";
   $("#trocoCampo").hidden = $("input[name=troco]:checked")?.value !== "s";
 }
@@ -125,15 +130,30 @@ async function enviarPedido() {
     itens: carrinho.map(i => ({ preco_id: i.preco_id, quantidade: i.quantidade, observacao: i.observacao })),
   };
   const btn = $("#enviar"); btn.disabled = true;
+  let enviado = false;
   try {
     const r = await fetch("/api/pedidos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
     const d = await r.json();
     if (!r.ok) return mensagem(esc(d.erro || "Erro ao enviar o pedido."), true);
     carrinho = []; renderCarrinho();
-    mensagem(`Pedido #${d.pedido_id} registrado! Total: ${R(d.total_centavos)}.<br><a class="btn g" href="${esc(d.whatsapp_link)}" target="_blank" rel="noopener">Confirmar no WhatsApp</a>`);
+    enviado = true; botaoEnviado(true);
+    mensagem(
+      `Pedido ${num(d.pedido_id)} recebido pela pizzaria! Total: ${R(d.total_centavos)}.` +
+      (d.whatsapp_link
+        ? `<br><a class="btn g" target="_blank" rel="noopener" style="margin-top:10px" href="${esc(d.whatsapp_link)}">Receber confirmação no meu WhatsApp</a>`
+        : "")
+    );
   } catch {
     mensagem("Sem conexão com o servidor.", true);
-  } finally { btn.disabled = false; }
+  } finally { if (!enviado) btn.disabled = false; } // enviado: o botão fica travado até um novo pedido
+}
+
+// Botão do carrinho: vermelho "Enviar pedido" antes; verde "Pedido enviado" depois de finalizar
+function botaoEnviado(sim) {
+  const b = $("#enviar");
+  b.classList.toggle("g", sim);
+  b.textContent = sim ? "Pedido enviado" : "Enviar pedido";
+  b.disabled = sim;
 }
 
 // ===== Cozinha e entregas (área protegida por senha) =====

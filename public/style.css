@@ -193,3 +193,6 @@ footer a{color:#FAF7F2}
 .pag.pend{background:var(--red);color:#fff}
 .pag.din{background:var(--gold);color:#2B2118}
 .pag.cartao{background:var(--mut);color:#fff}
+
+/* Botão "Pedido enviado": verde cheio, mesmo travado */
+#enviar.g:disabled{opacity:1;cursor:default}

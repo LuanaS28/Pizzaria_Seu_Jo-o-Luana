@@ -35,7 +35,7 @@ async function entrar() {
     sessionStorage.setItem("senha_admin", senha);
     $("#login").hidden = true; $("#painel").hidden = false; $("#sair").hidden = false; $("#senha").value = "";
     $("#msgLogin").innerHTML = "";
-    desenharNovo(); await carregar();
+    desenharNovo(); await carregar(); await carregarBalanco();
   } catch (e) { aviso($("#msgLogin"), e.message, true); }
 }
 
@@ -78,6 +78,30 @@ async function salvar(card, btn) {
   finally { btn.disabled = false; }
 }
 
+// ----- balanço financeiro -----
+const R = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const dm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7); // "2026-12-09" -> "09/12"
+
+async function carregarBalanco() {
+  try {
+    const d = await api("/api/admin/balanco");
+    const ref = d.referencia;
+    const cartoes = [
+      ["Hoje", dm(ref.hoje), d.dia],
+      ["Esta semana", "desde " + dm(ref.semana), d.semana],
+      ["Este mês", "desde " + dm(ref.mes), d.mes],
+      ["Este ano", "desde " + dm(ref.ano), d.ano],
+    ];
+    $("#balanco").innerHTML = cartoes.map(([titulo, sub, x]) => {
+      const medio = x.pedidos ? R(Math.round(x.total_centavos / x.pedidos)) : "-";
+      return `<article class="card"><div class="row"><h3>${titulo}</h3><span class="badge x">${sub}</span></div>
+        <div class="valor">${R(x.total_centavos)}</div>
+        <p>${x.pedidos} ${x.pedidos === 1 ? "pedido" : "pedidos"} · ticket médio ${medio}</p></article>`;
+    }).join("");
+    $("#msgBal").innerHTML = "";
+  } catch (e) { aviso($("#msgBal"), "Não foi possível carregar o balanço: " + e.message, true); }
+}
+
 // ----- novo sabor -----
 function desenharNovo() {
   const tamanhos = $("#nTipo").value === "pizza" ? ["Média", "Grande", "Família"] : ["Unidade"];
@@ -103,6 +127,7 @@ $("#senha").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); 
 $("#sair").addEventListener("click", sair);
 $("#nTipo").addEventListener("change", desenharNovo);
 $("#adicionar").addEventListener("click", adicionar);
+$("#atualizarBal").addEventListener("click", carregarBalanco);
 $("#listas").addEventListener("click", e => { if (e.target.classList.contains("salvar")) salvar(e.target.closest(".card"), e.target); });
 
 if (senha) { $("#senha").value = senha; entrar(); } // sessão já aberta nesta aba

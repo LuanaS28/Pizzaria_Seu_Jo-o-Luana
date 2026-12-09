@@ -43,7 +43,7 @@ router.get("/sabores", async (req, res) => {
   }
 });
 
-// POST /api/pedidos -> valida, grava (com transação) e devolve o link do WhatsApp
+// POST /api/pedidos -> valida, grava (com transação) e devolve o link de confirmação no WhatsApp do cliente
 // 201 criado | 400 dados inválidos | 404 sabor não existe | 409 sabor esgotado
 router.post("/pedidos", async (req, res) => {
   const v = validarPedido(req.body);
@@ -52,11 +52,13 @@ router.post("/pedidos", async (req, res) => {
   try {
     // BEGIN ... COMMIT (ou ROLLBACK se algo falhar): veja services/transacao.js
     const { pedido, itens } = await emTransacao(pool, (conn) => criarPedido(conn, v.dados));
-    res.status(201).json({
-      pedido_id: pedido.id,
-      total_centavos: pedido.total_centavos,
-      whatsapp_link: montarLink(pedido, itens, process.env.WHATSAPP_LOJA),
-    });
+
+    // Depois do COMMIT o pedido já está salvo (e aparece na tela da cozinha).
+    // Link do WhatsApp apontando para o número do CLIENTE, com a confirmação do pedido pronta.
+    // O telefone já está salvo com o prefixo 55; o montarLink coloca o 55 sozinho, por isso o slice(2).
+    const link = montarLink(pedido, itens, pedido.telefone.slice(2));
+
+    res.status(201).json({ pedido_id: pedido.id, total_centavos: pedido.total_centavos, whatsapp_link: link });
   } catch (e) {
     if (e instanceof ErroHttp) return res.status(e.status).json({ erro: e.message });
     console.error(e); // o log mostra o erro técnico, nunca o telefone do cliente
